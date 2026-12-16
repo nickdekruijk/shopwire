@@ -22,7 +22,8 @@ class Mollie extends PaymentProvider
         $payment->amount = $result->amount->value;
         $payment->currency = $result->amount->currency;
         $payment->paid = $result->isPaid();
-        $payment->status = $result->status;
+        // mollie-api-php 4 returns the status as a PaymentStatus enum, older versions as a string
+        $payment->status = $result->status instanceof \BackedEnum ? $result->status->value : $result->status;
         $payment->description = $result->description;
         $payment->webhookUrl = $result->webhookUrl;
         $payment->redirectUrl = $result->redirectUrl;
@@ -74,7 +75,7 @@ class Mollie extends PaymentProvider
     {
         $methods = [];
 
-        foreach (\Mollie\Laravel\Facades\Mollie::api()->methods->allActive(['include' => 'pricing,issuers']) as $method) {
+        foreach (\Mollie\Laravel\Facades\Mollie::api()->methods->allActive(['include' => 'issuers']) as $method) {
             $methods[$method->id] = [
                 'id' => $method->id,
                 'description' => $method->description,

@@ -5,6 +5,28 @@ All notable changes to `nickdekruijk/shopwire` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.3] - 2026-12-16
+
+### Added
+
+- **Support for `mollie/laravel-mollie` 5.** Shopwire now works with laravel-mollie 3, 4
+  and 5. Version 5 uses `mollie/mollie-api-php` 4. A site on laravel-mollie 4 can update
+  Shopwire without changes and move to 5 when it is ready.
+- **Tests for the Mollie payment provider.** Creating a payment, reading its status and
+  listing the payment methods are tested against a faked Mollie client, on laravel-mollie
+  4 and 5. CI runs the suite on both.
+
+### Fixed
+
+- **The payment status is a plain string on mollie-api-php 4.** Version 4 returns the
+  status as an enum. The Mollie provider now passes on its string value, so the message
+  and log line for a failed, canceled or expired payment keep working.
+- **Issuers for payment methods are requested again.** The methods were requested with
+  `include` set to `pricing,issuers`. Since mollie-api-php 3, used by laravel-mollie 4
+  and 5, the client only recognises `issuers` as a value of its own, so Mollie returned no
+  issuers and the checkout showed no choice of bank or card for methods like KBC/CBC and
+  gift cards. Shopwire now asks for `issuers` only; it never used the pricing.
+
 ## [0.5.2] - 2026-12-16
 
 ### Added

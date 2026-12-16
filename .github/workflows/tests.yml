@@ -16,16 +16,29 @@ jobs:
             laravel: '12.*'
             testbench: '10.*'
             livewire: '3.*'
+            mollie: '4.*'
           - php: '8.3'
             laravel: '12.*'
             testbench: '10.*'
             livewire: '4.*'
+            mollie: '4.*'
           - php: '8.4'
             laravel: '13.*'
             testbench: '11.*'
             livewire: '4.*'
+            mollie: '4.*'
+          - php: '8.2'
+            laravel: '12.*'
+            testbench: '10.*'
+            livewire: '3.*'
+            mollie: '5.*'
+          - php: '8.4'
+            laravel: '13.*'
+            testbench: '11.*'
+            livewire: '4.*'
+            mollie: '5.*'
 
-    name: PHP ${{ matrix.php }} - Laravel ${{ matrix.laravel }} - Livewire ${{ matrix.livewire }}
+    name: PHP ${{ matrix.php }} - Laravel ${{ matrix.laravel }} - Livewire ${{ matrix.livewire }} - Mollie ${{ matrix.mollie }}
 
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +51,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" "livewire/livewire:${{ matrix.livewire }}" --no-interaction --no-update
+          composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" "livewire/livewire:${{ matrix.livewire }}" "mollie/laravel-mollie:${{ matrix.mollie }}" --no-interaction --no-update
           composer update --prefer-dist --no-interaction --with-all-dependencies
 
       - name: Run tests
