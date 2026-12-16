@@ -117,3 +117,58 @@ it('still sends the customer mail when the owner mail fails', function () {
     Mail::assertSentCount(1);
     Event::assertDispatchedTimes(OrderPaid::class, 1);
 });
+
+it('sends the owner mail once to every owner address by default', function () {
+    config(['shopwire.owner_email.address' => 'eigenaar@example.com, tweede@example.com']);
+    $order = makeOrder();
+
+    $this->post('/shopwire/payment/webhook', ['id' => $order->payment_id])->assertOk();
+
+    Mail::assertSent(OrderCreated::class, 1);
+    Mail::assertSent(OrderCreated::class, function (OrderCreated $mail) {
+        $mail->build();
+
+        return $mail->hasTo('eigenaar@example.com') && $mail->hasTo('tweede@example.com');
+    });
+});
+
+it('sends every owner a mail of their own with separate', function () {
+    config([
+        'shopwire.owner_email.address' => ['eigenaar@example.com', 'tweede@example.com'],
+        'shopwire.owner_email.separate' => true,
+    ]);
+    $order = makeOrder();
+
+    $this->post('/shopwire/payment/webhook', ['id' => $order->payment_id])->assertOk();
+
+    Mail::assertSent(OrderConfirmation::class, 1);
+    Mail::assertSent(OrderCreated::class, 2);
+    foreach (['eigenaar@example.com', 'tweede@example.com'] as $address) {
+        Mail::assertSent(OrderCreated::class, function (OrderCreated $mail) use ($address) {
+            $mail->build();
+
+            return $mail->hasTo($address) && count($mail->to) === 1 && $mail->hasReplyTo('klant@example.com');
+        });
+    }
+});
+
+it('reads the owner addresses from recipients() when a shop overrides it', function () {
+    config([
+        'shopwire.mailable_owner' => OwnerMailWithOwnRecipients::class,
+        'shopwire.owner_email.separate' => true,
+    ]);
+    $order = makeOrder();
+
+    $this->post('/shopwire/payment/webhook', ['id' => $order->payment_id])->assertOk();
+
+    Mail::assertSent(OwnerMailWithOwnRecipients::class, 2);
+    Mail::assertSent(OwnerMailWithOwnRecipients::class, fn ($mail) => $mail->hasTo('instelling@example.com'));
+});
+
+class OwnerMailWithOwnRecipients extends OrderCreated
+{
+    public function recipients(): array
+    {
+        return ['instelling@example.com', 'ook@example.com'];
+    }
+}

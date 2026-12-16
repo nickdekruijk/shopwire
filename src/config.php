@@ -313,10 +313,14 @@ return [
     | owner_email
     |--------------------------------------------------------------------------
     | Email recipient for webshop owner notifications and new orders
+    | address: one address, several separated by commas, or an array
+    | separate: send each address a mail of its own instead of one mail with
+    | all of them in To, so the owners don't see each other's addresses
     */
     'owner_email' => [
         'address' => env('SHOPWIRE_OWNER_ADDRESS', env('MAIL_FROM_ADDRESS', 'hello@example.com')),
         'name' => env('SHOPWIRE_OWNER_NAME', env('MAIL_FROM_NAME', 'Example')),
+        'separate' => false,
     ],
 
     /*

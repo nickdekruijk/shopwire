@@ -5,6 +5,24 @@ All notable changes to `nickdekruijk/shopwire` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.2] - 2026-12-16
+
+### Added
+
+- **Every owner a mail of their own.** With the new `owner_email.separate` config option,
+  off by default, the mail about a new order goes to each owner address separately instead
+  of once with all of them in To. A reply from an owner to the customer then can't show
+  the addresses of the other owners, through Reply all or the quoted header of the
+  original mail. One owner address failing no longer stops the mail to the others.
+- **`OrderCreated::recipients()`.** The owner addresses come from this method. A shop can
+  override it in its own `mailable_owner`, for instance to read them from a setting.
+
+### Fixed
+
+- **Several owner addresses in `SHOPWIRE_OWNER_ADDRESS`.** The default config passed the
+  comma separated string to the mail as one address. It is now split into separate
+  addresses, as the config comment says.
+
 ## [0.5.1] - 2026-11-19
 
 ### Fixed

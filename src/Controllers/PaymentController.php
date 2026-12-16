@@ -94,16 +94,48 @@ class PaymentController extends Controller
         }
 
         foreach (['mailable_customer', 'mailable_owner'] as $mailable) {
-            try {
-                Mail::send((new (config('shopwire.' . $mailable))($order)));
-                Shopwire::log('info', 'Mail sent (' . $mailable . '): ' . $order->customer['email']);
-            } catch (Throwable $e) {
-                report($e);
-                Shopwire::log('error', 'Sending mail (' . $mailable . ') failed for order ' . $order->id . ': ' . $e->getMessage());
+            foreach ($this->separateRecipients($mailable, $order) as $recipient) {
+                try {
+                    $mail = new (config('shopwire.' . $mailable))($order);
+                    $recipient ? Mail::to($recipient)->send($mail) : Mail::send($mail);
+                    Shopwire::log('info', 'Mail sent (' . $mailable . '): ' . ($recipient ?: $order->customer['email']));
+                } catch (Throwable $e) {
+                    report($e);
+                    Shopwire::log('error', 'Sending mail (' . $mailable . ') failed for order ' . $order->id . ': ' . $e->getMessage());
+                }
             }
         }
 
         event(new OrderPaid($order));
+    }
+
+    /**
+     * The recipients to send a mail to one by one, or [null] to send it once
+     * to the recipients the mailable sets itself.
+     *
+     * With owner_email.separate each owner gets a mail of their own, with only
+     * their own address in it, so a reply to the customer can't reveal the
+     * addresses of the others.
+     *
+     * @param string $mailable
+     * @param Order $order
+     * @return array<int, string|null>
+     */
+    private function separateRecipients(string $mailable, Order $order): array
+    {
+        if ($mailable !== 'mailable_owner' || !config('shopwire.owner_email.separate')) {
+            return [null];
+        }
+
+        try {
+            $class = config('shopwire.' . $mailable);
+            $recipients = method_exists($class, 'recipients') ? (new $class($order))->recipients() : [];
+        } catch (Throwable $e) {
+            report($e);
+            $recipients = [];
+        }
+
+        return $recipients ?: [null];
     }
 
     /**
